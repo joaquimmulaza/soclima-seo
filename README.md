@@ -1,0 +1,38 @@
+# Soclima SEO
+
+Plugin WordPress do soclima.com para as correções de SEO que dependem do tema Constructo.
+Funciona em PHP 7.4 e atualiza-se a partir deste repositório (Plugin Update Checker, ramo `main`).
+
+## Um H1 por página
+
+Problema (Dez 2026): 59 das 186 URLs do sitemap tinham vários H1 e a página inicial não tinha nenhum.
+
+- O tema põe sempre o título num `<h1>` dentro do banner `.page-heading`, mas esse banner está
+  escondido pelo CSS Adicional (`body .page-heading h1 { display:none !important }`).
+- Nas listagens, o tema usa `<h1>` no título de cada cartão.
+
+O que o plugin faz ao HTML final:
+
+| Tipo de página | H1 que fica | O que muda |
+|---|---|---|
+| Listagens (categorias, tags, portfólio, /ennews/) | o do banner (escondido); se estiver vazio, recebe o nome do arquivo | títulos dos cartões passam a `h2.sc-was-h1` |
+| Páginas, posts, obras, 404 com H1 no conteúdo | o primeiro H1 visível do conteúdo | o do banner passa a `div.sc-banner-title` (continua escondido); os outros H1 passam a `h2.sc-was-h1` |
+| Páginas sem H1 no conteúdo | o do banner | nada |
+
+O CSS do plugin mantém nos `h2.sc-was-h1` o tamanho e a cor que tinham como H1.
+Scripts, estilos e comentários não são alterados.
+
+Modos (Ferramentas → Soclima SEO): **Desligado**, **Pré-visualização** (só administradores
+com sessão iniciada) e **Ligado**. Ao mudar de modo, a cache do WP Rocket é limpa.
+
+A página inicial (PT e EN) não depende do plugin: o título "Soclima - empresa líder no sector de
+climatização em Angola." passou de H2 a H1 no Elementor.
+
+## Sitemap
+
+Tira do `marcas-sitemap.xml` os 4 termos antigos da taxonomia "Marca" que dão 404
+(IDs 36, 52, 53, 54). `/marcas/toshiba/` abre e fica.
+
+## Testes
+
+`php tests/test-h1.php <pasta com páginas .html guardadas>` conta os H1 antes e depois.
