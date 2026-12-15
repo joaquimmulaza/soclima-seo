@@ -1,15 +1,36 @@
 <?php
 // Corre: php test-h1.php <pasta-com-amostras>
-define( 'ABSPATH', '/' );
+define( 'ABSPATH', '/tmp/site/' );
+@mkdir( '/tmp/site', 0777, true );
 require dirname( __DIR__ ) . '/includes/class-soclima-seo-css-mirror.php';
 require dirname( __DIR__ ) . '/includes/class-soclima-seo-h1.php';
-// Lê o CSS do site (com cache em /tmp) em vez do disco do servidor.
+// Simula o servidor: os ficheiros CSS do site (e os @import) são descarregados para /tmp/site.
+define( 'SOCLIMA_SEO_VERSION', 'test' );
+define( 'DAY_IN_SECONDS', 86400 );
+function home_url() { return 'https://www.soclima.com'; }
+function wp_parse_url( $u ) { return parse_url( $u ); }
+function get_transient( $k ) { return false; }
+function set_transient( $k, $v, $t ) { return true; }
+function scseo_test_fetch( $url ) {
+	$p = parse_url( $url );
+	$f = '/tmp/site' . $p['path'];
+	if ( ! file_exists( $f ) ) {
+		@mkdir( dirname( $f ), 0777, true );
+		file_put_contents( $f, (string) @file_get_contents( 'https://www.soclima.com' . $p['path'] ) );
+		if ( preg_match_all( '#@import\s+(?:url\(\s*)?["\']?([^"\')\s;]+)#i', file_get_contents( $f ), $m ) ) {
+			foreach ( $m[1] as $imp ) {
+				if ( ! preg_match( '#^(https?:)?//#', $imp ) ) {
+					scseo_test_fetch( 'https://www.soclima.com' . dirname( $p['path'] ) . '/' . $imp );
+				}
+			}
+		}
+	}
+}
 $reader = function ( $url ) {
-	if ( 0 === strpos( $url, '/' ) ) { $url = 'https://www.soclima.com' . $url; }
-	if ( ! preg_match( '#^https?://(www\\.)?soclima\\.com/.+\\.css#', $url ) ) { return null; }
-	$f = '/tmp/scss_' . md5( $url );
-	if ( ! file_exists( $f ) ) { file_put_contents( $f, (string) @file_get_contents( $url ) ); }
-	return Soclima_SEO_CSS_Mirror::mirror_css( file_get_contents( $f ) );
+	if ( 0 === strpos( $url, '/' ) && 0 !== strpos( $url, '//' ) ) { $url = 'https://www.soclima.com' . $url; }
+	if ( ! preg_match( '#^https?://(www\.)?soclima\.com/.+\.css#', $url ) ) { return null; }
+	scseo_test_fetch( preg_replace( '#[?\#].*$#', '', $url ) );
+	return Soclima_SEO_CSS_Mirror::read_local_css( $url );
 };
 
 $dir      = $argv[1];

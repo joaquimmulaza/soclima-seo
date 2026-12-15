@@ -83,10 +83,42 @@ class Soclima_SEO_CSS_Mirror {
 		if ( false !== $cached ) {
 			return $cached;
 		}
-		$css    = (string) file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-		$mirror = self::mirror_css( $css );
-		set_transient( $key, $mirror, MONTH_IN_SECONDS );
+		$mirror = self::mirror_file( $path, 0 );
+		// Um dia: os ficheiros importados (@import) podem mudar sem o principal mudar.
+		set_transient( $key, $mirror, DAY_IN_SECONDS );
 		return $mirror;
+	}
+
+	/** Espelha um ficheiro e os que ele importa (@import), pela mesma ordem da cascata. */
+	private static function mirror_file( $path, $depth ) {
+		if ( $depth > 3 || @filesize( $path ) > self::MAX_FILE ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors
+			return '';
+		}
+		$css = (string) @file_get_contents( $path ); // phpcs:ignore
+		$css = preg_replace( '#/\*.*?\*/#s', '', $css );
+		$out = '';
+		if ( preg_match_all( '#@import\s+(?:url\(\s*)?["\']?([^"\')\s;]+)["\']?\s*\)?\s*([^;]*);#i', $css, $imports, PREG_SET_ORDER ) ) {
+			foreach ( $imports as $imp ) {
+				$target = $imp[1];
+				if ( preg_match( '#^(https?:)?//#i', $target ) ) {
+					$child = self::url_to_path( $target );
+				} else {
+					$child = realpath( dirname( $path ) . '/' . preg_replace( '#[?\#].*$#', '', $target ) );
+					if ( false === $child || 0 !== strpos( $child, realpath( ABSPATH ) ) || '.css' !== strtolower( substr( $child, -4 ) ) ) {
+						$child = null;
+					}
+				}
+				if ( null === $child ) {
+					continue;
+				}
+				$inner = self::mirror_file( $child, $depth + 1 );
+				$media = trim( $imp[2] );
+				if ( '' !== $inner ) {
+					$out .= ( '' !== $media && 'all' !== strtolower( $media ) ) ? '@media ' . $media . '{' . $inner . '}' : $inner;
+				}
+			}
+		}
+		return $out . self::walk( $css );
 	}
 
 	private static function url_to_path( $url ) {
