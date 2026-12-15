@@ -38,3 +38,10 @@ Tira do `marcas-sitemap.xml` os 4 termos antigos da taxonomia "Marca" que dão 4
 ## Testes
 
 `php tests/test-h1.php <pasta com páginas .html guardadas>` conta os H1 antes e depois.
+
+## Redirecionamentos 301 de duplicados
+
+Lista aprovada em Dez 2026 em `includes/class-soclima-seo-redirects.php`: artigos copiados (Torre BAI,
+Seminário VRF Toshiba, Encontro Carrier), páginas inglesas de 2015 marcadas como PT, `/toshiba-2/`,
+`/home-2/`, `/kaimann/`, a obra Kianda antiga e as 7 obras inglesas que passaram para `/en/portfolio/`.
+Tem modo próprio (Desligado / Pré-visualização / Ligado). As versões retiradas ficam em rascunho, não no lixo.
