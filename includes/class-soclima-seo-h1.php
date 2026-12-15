@@ -12,7 +12,8 @@
  * - Restantes páginas (páginas, posts, obras, 404): se houver H1 no conteúdo, fica o primeiro;
  *   o H1 escondido do banner deixa de ser H1 e os restantes H1 passam a H2.
  * - Uma página sem nenhum H1 no conteúdo fica como está.
- * Os H2 novos levam a classe sc-was-h1 e o CSS do plugin mantém o tamanho e a cor que tinham.
+ * Os H2 novos levam a classe sc-was-h1 e recebem uma cópia de todas as regras CSS escritas para h1
+ * (ver Soclima_SEO_CSS_Mirror), por isso ficam exatamente com o aspeto que tinham.
  *
  * @package Soclima_SEO
  */
@@ -89,7 +90,7 @@ class Soclima_SEO_H1 {
 		if ( ! is_string( $html ) || false === stripos( $html, '<h1' ) || false === stripos( $html, '<html' ) ) {
 			return $html;
 		}
-		$context  = array_merge( array( 'listing' => false, 'archive_title' => '' ), $context );
+		$context  = array_merge( array( 'listing' => false, 'archive_title' => '', 'read_local' => null ), $context );
 		$original = $html;
 
 		// Guarda o que não é marcação visível (scripts, estilos, comentários): pode ter "<h1" em texto.
@@ -161,6 +162,19 @@ class Soclima_SEO_H1 {
 			return $original;
 		}
 
+		// Os títulos que passaram a H2 continuam a receber as regras CSS escritas para h1.
+		if ( false !== strpos( $html, 'sc-was-h1' ) ) {
+			foreach ( $stash as $key => $block ) {
+				if ( 0 === stripos( $block, '<style' ) ) {
+					$stash[ $key ] = Soclima_SEO_CSS_Mirror::style_block( $block );
+				}
+			}
+			$links = Soclima_SEO_CSS_Mirror::links( $html, $context['read_local'] );
+			if ( null !== $links ) {
+				$html = $links;
+			}
+		}
+
 		return strtr( $html, $stash );
 	}
 
@@ -172,19 +186,13 @@ class Soclima_SEO_H1 {
 		return ' class="' . $class . '"' . rtrim( $attrs );
 	}
 
-	/** Mantém o aspeto dos títulos que deixaram de ser H1 (valores medidos no site em Dez 2026). */
+	/** O banner do tema continua escondido depois de o seu H1 passar a div. */
 	public static function print_css() {
 		if ( ! self::is_active() ) {
 			return;
 		}
 		?>
-<style id="soclima-seo-h1">
-h2.sc-was-h1{font-size:31px;line-height:1.35}
-h2.sc-was-h1.heading{font-size:19px}
-.post.style-2 h2.sc-was-h1{font-size:28px;margin-top:0;margin-bottom:15px}
-article.post.style-2 h2.sc-was-h1{color:#009ec3}
-body .page-heading .sc-banner-title{display:none!important}
-</style>
+<style id="soclima-seo-h1">body .page-heading .sc-banner-title{display:none!important}</style>
 		<?php
 	}
 }

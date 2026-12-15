@@ -1,7 +1,16 @@
 <?php
 // Corre: php test-h1.php <pasta-com-amostras>
 define( 'ABSPATH', '/' );
+require dirname( __DIR__ ) . '/includes/class-soclima-seo-css-mirror.php';
 require dirname( __DIR__ ) . '/includes/class-soclima-seo-h1.php';
+// Lê o CSS do site (com cache em /tmp) em vez do disco do servidor.
+$reader = function ( $url ) {
+	if ( 0 === strpos( $url, '/' ) ) { $url = 'https://www.soclima.com' . $url; }
+	if ( ! preg_match( '#^https?://(www\\.)?soclima\\.com/.+\\.css#', $url ) ) { return null; }
+	$f = '/tmp/scss_' . md5( $url );
+	if ( ! file_exists( $f ) ) { file_put_contents( $f, (string) @file_get_contents( $url ) ); }
+	return Soclima_SEO_CSS_Mirror::mirror_css( file_get_contents( $f ) );
+};
 
 $dir      = $argv[1];
 $listings = array( 'category_noticias', 'en_portfolio_category_housing', 'tag_ac' );
@@ -19,6 +28,7 @@ foreach ( glob( "$dir/*.html" ) as $file ) {
 	$ctx    = array(
 		'listing'       => in_array( $name, $listings, true ),
 		'archive_title' => 'en_portfolio_category_housing' === $name ? 'Housing' : '',
+		'read_local'    => $reader,
 	);
 	$out    = Soclima_SEO_H1::fix( $html, $ctx );
 	$before = h1s( $html );

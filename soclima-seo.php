@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Soclima SEO
  * Description:       Correções de SEO do soclima.com que dependem do tema: um só H1 por página (sem mudar o aspeto) e um sitemap sem URLs 404. Definições em Ferramentas → Soclima SEO.
- * Version:           0.1.0
+ * Version:           0.2.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Soclima
@@ -15,9 +15,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SOCLIMA_SEO_VERSION', '0.1.0' );
+define( 'SOCLIMA_SEO_VERSION', '0.2.0' );
 define( 'SOCLIMA_SEO_PATH', plugin_dir_path( __FILE__ ) );
 
+require_once SOCLIMA_SEO_PATH . 'includes/class-soclima-seo-css-mirror.php';
 require_once SOCLIMA_SEO_PATH . 'includes/class-soclima-seo-h1.php';
 require_once SOCLIMA_SEO_PATH . 'includes/class-soclima-seo-admin.php';
 require_once SOCLIMA_SEO_PATH . 'includes/class-soclima-seo-sitemap.php';

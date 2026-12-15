@@ -19,7 +19,9 @@ O que o plugin faz ao HTML final:
 | Páginas, posts, obras, 404 com H1 no conteúdo | o primeiro H1 visível do conteúdo | o do banner passa a `div.sc-banner-title` (continua escondido); os outros H1 passam a `h2.sc-was-h1` |
 | Páginas sem H1 no conteúdo | o do banner | nada |
 
-O CSS do plugin mantém nos `h2.sc-was-h1` o tamanho e a cor que tinham como H1.
+Para o aspeto não mudar, o plugin copia todas as regras CSS escritas para `h1` (tema, Elementor,
+WPBakery, CSS Adicional, `<style>` na página) para `h2.sc-was-h1` e põe a cópia logo a seguir à
+folha original. Os ficheiros locais são lidos do disco e a cópia fica em cache até o ficheiro mudar.
 Scripts, estilos e comentários não são alterados.
 
 Modos (Ferramentas → Soclima SEO): **Desligado**, **Pré-visualização** (só administradores
