@@ -78,7 +78,7 @@ class Soclima_SEO_CSS_Mirror {
 		if ( ! $mtime || ! $size || $size > self::MAX_FILE ) {
 			return null;
 		}
-		$key    = 'scseo_m_' . md5( $path . '|' . $mtime . '|' . SOCLIMA_SEO_VERSION );
+		$key    = 'scseo_m_' . md5( $path . '|' . $mtime . '|' . SOCLIMA_SEO_VERSION . '|' . self::code_hash() );
 		$cached = get_transient( $key );
 		if ( false !== $cached ) {
 			return $cached;
@@ -87,6 +87,15 @@ class Soclima_SEO_CSS_Mirror {
 		// Um dia: os ficheiros importados (@import) podem mudar sem o principal mudar.
 		set_transient( $key, $mirror, DAY_IN_SECONDS );
 		return $mirror;
+	}
+
+	/** Muda quando o código deste ficheiro muda: a cache de uma versão nunca é usada por outra. */
+	private static function code_hash() {
+		static $hash = null;
+		if ( null === $hash ) {
+			$hash = (string) @md5_file( __FILE__ ); // phpcs:ignore
+		}
+		return $hash;
 	}
 
 	/** Espelha um ficheiro e os que ele importa (@import), pela mesma ordem da cascata. */
