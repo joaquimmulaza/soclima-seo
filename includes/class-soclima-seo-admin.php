@@ -41,10 +41,21 @@ class Soclima_SEO_Admin {
 		);
 	}
 
-	/** Ao mudar de modo, limpa a cache do WP Rocket para os visitantes verem logo a versão certa. */
+	/**
+	 * Ao mudar de modo, limpa a cache do WP Rocket de todos os idiomas (Polylang: PT e EN),
+	 * para os visitantes verem logo a versão certa.
+	 */
 	public static function clear_cache() {
-		if ( function_exists( 'rocket_clean_domain' ) ) {
+		if ( ! function_exists( 'rocket_clean_domain' ) ) {
+			return;
+		}
+		$langs = function_exists( 'get_rocket_i18n_code' ) ? get_rocket_i18n_code() : array();
+		if ( empty( $langs ) || ! is_array( $langs ) ) {
 			rocket_clean_domain();
+			return;
+		}
+		foreach ( $langs as $lang ) {
+			rocket_clean_domain( $lang );
 		}
 	}
 
