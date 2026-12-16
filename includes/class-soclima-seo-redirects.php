@@ -44,6 +44,10 @@ class Soclima_SEO_Redirects {
 			'/portfolio/mutu-ya-kevela-e-puniv-high-school/' => '/en/portfolio/mutu-ya-kevela-e-puniv-high-school/',
 			'/portfolio/national-broadcasting-angola/'  => '/en/portfolio/national-broadcasting-angola/',
 			'/portfolio/s-building-national-directorate-of-the-defense-ministry/' => '/en/portfolio/s-building-national-directorate-of-the-defense-ministry/',
+			// Páginas com URL novo (Dez 2026): Soclima Serviços passou a Soclima Manutenção; FAQ passou a Perguntas Frequentes.
+			'/soclima-service/'                         => '/soclima-manutencao/',
+			'/en/soclima-service/'                      => '/en/soclima-maintenance/',
+			'/faq/'                                     => '/perguntas-frequentes/',
 		);
 	}
 

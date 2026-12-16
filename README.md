@@ -45,3 +45,12 @@ Lista aprovada em Dez 2026 em `includes/class-soclima-seo-redirects.php`: artigo
 Seminário VRF Toshiba, Encontro Carrier), páginas inglesas de 2015 marcadas como PT, `/toshiba-2/`,
 `/home-2/`, `/kaimann/`, a obra Kianda antiga e as 7 obras inglesas que passaram para `/en/portfolio/`.
 Tem modo próprio (Desligado / Pré-visualização / Ligado). As versões retiradas ficam em rascunho, não no lixo.
+
+### URLs novos (Dez 2026, versão 0.4.0)
+
+- `/soclima-service/` → `/soclima-manutencao/` (a página Soclima Serviços passou a Soclima Manutenção)
+- `/en/soclima-service/` → `/en/soclima-maintenance/`
+- `/faq/` → `/perguntas-frequentes/`
+
+Só se publica esta versão depois de as páginas novas estarem publicadas com esses URLs; antes disso,
+os URLs antigos iam dar a uma página 404.
